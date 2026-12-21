@@ -1,4 +1,5 @@
 
+
 const tracks = window.MINshawiTracks || [];
 
 const grid = document.getElementById("trackGrid");
@@ -14,15 +15,18 @@ const installBtn = document.getElementById("installBtn");
 let favorites = new Set(
   JSON.parse(localStorage.getItem("minshawi-favorites") || "[]")
 );
-
 let current = null;
 
 function render() {
-  const query = search.value.trim().toLowerCase();
+  if (!grid) return;
 
-  const filtered = tracks.filter(track => {
-    return track.title.toLowerCase().includes(query);
-  });
+  const query = search.value.trim().toLowerCase();
+  const type = typeFilter.value;
+
+  const filtered = tracks.filter(track =>
+    track.title.toLowerCase().includes(query) &&
+    (type === "all" || track.type === type)
+  );
 
   grid.innerHTML = "";
 
@@ -31,51 +35,48 @@ function render() {
     button.className = "track";
     button.type = "button";
 
-    const number = document.createElement("span");
-    number.className = "number";
-    number.textContent = track.id;
-
-    const info = document.createElement("span");
-
-    const title = document.createElement("b");
-    title.textContent = track.title;
-
-    const subtitle = document.createElement("small");
-    subtitle.textContent = "اضغط للاستماع • المصحف المرتل";
-
-    info.append(title, subtitle);
-    button.append(number, info);
+    button.innerHTML = `
+      <span class="number">${track.id}</span>
+      <span>
+        <b>${track.title}</b>
+        <small>اضغط للاستماع • المصحف المرتل</small>
+      </span>
+    `;
 
     button.addEventListener("click", () => play(track));
-
     grid.appendChild(button);
   });
 
-  trackCount.textContent = `${filtered.length} سورة`;
+  if (trackCount) {
+    trackCount.textContent = `${filtered.length} سورة`;
+  }
 }
 
 function play(track) {
-  if (!track || !track.url) return;
+  if (!track || !track.url || !audio) return;
 
   current = track;
   audio.src = track.url;
+  audio.load();
 
   nowTitle.textContent = track.title;
   nowSubtitle.textContent = "الشيخ محمد صديق المنشاوي";
 
   updateFavorite();
 
-  audio.play().catch(() => {
-    alert("تعذر تشغيل التلاوة. تأكد من اتصال الإنترنت.");
+  audio.play().catch(error => {
+    console.error(error);
+    alert("تعذر تشغيل الصوت. تأكد من اتصال الإنترنت.");
   });
 }
 
 function updateFavorite() {
+  if (!favoriteBtn) return;
   favoriteBtn.textContent =
     current && favorites.has(current.id) ? "♥" : "♡";
 }
 
-favoriteBtn.addEventListener("click", () => {
+favoriteBtn?.addEventListener("click", () => {
   if (!current) return;
 
   if (favorites.has(current.id)) {
@@ -92,10 +93,10 @@ favoriteBtn.addEventListener("click", () => {
   updateFavorite();
 });
 
-search.addEventListener("input", render);
-typeFilter.addEventListener("change", render);
+search?.addEventListener("input", render);
+typeFilter?.addEventListener("change", render);
 
-audio.addEventListener("ended", () => {
+audio?.addEventListener("ended", () => {
   if (!current) return;
 
   const index = tracks.findIndex(t => t.id === current.id);
@@ -110,15 +111,14 @@ let installPrompt = null;
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
   installPrompt = event;
-  installBtn.hidden = false;
+  if (installBtn) installBtn.hidden = false;
 });
 
-installBtn.addEventListener("click", async () => {
+installBtn?.addEventListener("click", async () => {
   if (!installPrompt) return;
 
   installPrompt.prompt();
   await installPrompt.userChoice;
-
   installPrompt = null;
 });
 
