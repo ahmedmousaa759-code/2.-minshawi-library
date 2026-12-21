@@ -1,0 +1,20 @@
+{
+  "name": "مكتبة الشيخ محمد صديق المنشاوي الصوتية",
+  "short_name": "مكتبة المنشاوي",
+  "description": "مكتبة عربية للاستماع إلى تلاوات الشيخ محمد صديق المنشاوي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f4eb",
+  "theme_color": "#073b2d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

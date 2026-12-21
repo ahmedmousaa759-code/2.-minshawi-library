@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#073b2d">
+  <meta name="description" content="مكتبة الشيخ محمد صديق المنشاوي — استمع إلى القرآن الكريم والتلاوات المتاحة.">
+  <title>مكتبة المنشاوي الصوتية</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">۞</span><span><b>مكتبة المنشاوي</b><small>رحمه الله تعالى</small></span></a>
+    <button id="installBtn" class="install-btn" hidden>تنزيل التطبيق <span>↓</span></button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-pattern"></div>
+      <div class="hero-copy">
+        <span class="eyebrow">نورٌ يتلى • وذكرٌ يبقى</span>
+        <h1>مكتبة الشيخ<br><em>محمد صديق المنشاوي</em></h1>
+        <p>استمع إلى تلاوات القرآن الكريم بخشوع وسكينة، في مكتبة عربية تجمع ما يتاح من تسجيلاته.</p>
+        <a class="primary-btn" href="#library">تصفح المكتبة <span>←</span></a>
+      </div>
+      <div class="hero-seal" aria-label="زخرفة إسلامية"><div>۞</div><span>القرآن الكريم</span><small>بصوت المنشاوي</small></div>
+    </section>
+
+    <section class="section-head" id="library">
+      <div><span class="eyebrow">مكتبتك الصوتية</span><h2>اختر تلاوتك</h2></div>
+      <span class="count" id="trackCount">قائمة السور</span>
+    </section>
+
+    <section class="collection-grid" aria-label="أقسام مكتبة المنشاوي">
+      <a class="collection-card" href="https://www.alminshawi.com/en/murattal-mushaf" target="_blank" rel="noopener"><span>۞</span><b>المصحف المرتل</b><small>الختمة المرتلة كاملة</small></a>
+      <a class="collection-card" href="https://www.alminshawi.com/en/mujawwad-mushaf" target="_blank" rel="noopener"><span>۞</span><b>المصحف المجود</b><small>تلاوات مجودة</small></a>
+      <a class="collection-card" href="https://www.alminshawi.com/en/new-murattal-mushaf" target="_blank" rel="noopener"><span>۞</span><b>المرتل الجديد</b><small>تسجيلات خاصة</small></a>
+      <a class="collection-card" href="https://www.alminshawi.com/en/radio-recitations" target="_blank" rel="noopener"><span>۞</span><b>التلاوات الإذاعية</b><small>من إذاعات مختلفة</small></a>
+      <a class="collection-card" href="https://www.alminshawi.com/en/quranic-gatherings" target="_blank" rel="noopener"><span>۞</span><b>المجالس القرآنية</b><small>تلاوات من المساجد والمناسبات</small></a>
+      <a class="collection-card" href="https://www.alminshawi.com/en/selected-recitations" target="_blank" rel="noopener"><span>۞</span><b>مختارات التلاوات</b><small>مختارات مميزة</small></a>
+    </section>
+    <p class="source-credit">تفتح الأقسام في المصدر المتخصص حفاظًا على حقوق أصحاب التسجيلات. <a href="https://www.alminshawi.com/en" target="_blank" rel="noopener">زيارة مكتبة الشيخ</a></p>
+    <section class="toolbar">
+      <label class="searchbox"><span>⌕</span><input id="search" type="search" placeholder="ابحث عن سورة..." autocomplete="off"></label>
+      <select id="recitationType" aria-label="نوع التلاوة">
+        <option value="all">كل السور</option>
+        <option value="murattal">المصحف المرتل</option>
+      </select>
+    </section>
+
+    <div class="notice" id="sourceNotice">
+      <span>✦</span>
+      <p>يمكنك تصفح مجموعات التلاوات من البطاقات أعلاه. قائمة السور أدناه فهرس للتنقل، وروابط الصوت المباشرة تضاف فقط عند توفر إذن واضح لإعادة استخدامها.</p>
+    </div>
+
+    <section class="track-grid" id="trackGrid" aria-live="polite"></section>
+
+    <section class="player">
+      <div class="player-info"><span class="player-icon">♫</span><div><b id="nowTitle">لم يتم اختيار تلاوة</b><small id="nowSubtitle">اختر سورة للبدء</small></div></div>
+      <audio id="audio" controls preload="none"></audio>
+      <button id="favoriteBtn" class="favorite" title="إضافة للمفضلة" aria-label="إضافة للمفضلة">♡</button>
+    </section>
+  </main>
+
+  <footer><span>۞</span> اللهم اجعل القرآن ربيع قلوبنا <span>۞</span><small>مكتبة مستقلة غير رسمية، تكريمًا لذكرى الشيخ رحمه الله.</small></footer>
+  <script src="tracks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
