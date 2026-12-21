@@ -1,4 +1,4 @@
-const CACHE = "minshawi-library-v1";
+const CACHE = "minshawi-library-v2";
 const CORE = ["./","./index.html","./style.css","./app.js","./tracks.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))));

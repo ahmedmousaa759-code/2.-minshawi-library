@@ -45,21 +45,22 @@
     <section class="toolbar">
       <label class="searchbox"><span>⌕</span><input id="search" type="search" placeholder="ابحث عن سورة..." autocomplete="off"></label>
       <select id="recitationType" aria-label="نوع التلاوة">
-        <option value="all">كل السور</option>
         <option value="murattal">المصحف المرتل</option>
+        <option value="mujawwad">المصحف المجود</option>
+        <option value="muallam">المصحف المعلم</option>
       </select>
     </section>
 
     <div class="notice" id="sourceNotice">
       <span>✦</span>
-      <p>يمكنك تصفح مجموعات التلاوات من البطاقات أعلاه. قائمة السور أدناه فهرس للتنقل، وروابط الصوت المباشرة تضاف فقط عند توفر إذن واضح لإعادة استخدامها.</p>
+      <p>اختر السورة ونوع التلاوة لتشغيلها مباشرة من مصدرها الأصلي. يتم بث الصوت من Way2Quran دون نسخ الملفات أو إعادة استضافتها، ويظهر مصدر التسجيل أسفل مشغل الصوت.</p>
     </div>
 
     <section class="track-grid" id="trackGrid" aria-live="polite"></section>
 
     <section class="player">
       <div class="player-info"><span class="player-icon">♫</span><div><b id="nowTitle">لم يتم اختيار تلاوة</b><small id="nowSubtitle">اختر سورة للبدء</small></div></div>
-      <audio id="audio" controls preload="none"></audio>
+      <div class="audio-wrap"><audio id="audio" controls preload="none"></audio><a id="audioCredit" class="audio-credit" target="_blank" rel="noopener" hidden></a></div>
       <button id="favoriteBtn" class="favorite" title="إضافة للمفضلة" aria-label="إضافة للمفضلة">♡</button>
     </section>
   </main>

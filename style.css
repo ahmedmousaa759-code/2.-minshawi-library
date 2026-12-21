@@ -21,3 +21,6 @@ footer{text-align:center;color:#8a7851;padding:30px 15px;font-family:Amiri;font-
 .source-credit{margin:8px 2px 20px}.source-credit a{color:var(--green2);font-weight:700}
 @media(max-width:720px){.collection-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:430px){.collection-card{min-height:112px;padding:13px}.collection-card b{font-size:13px}}
+
+.audio-wrap{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px}.audio-wrap audio{width:100%}.audio-credit{font-size:10px;color:#e5c982;text-decoration:none;align-self:flex-start}.audio-credit:hover{text-decoration:underline}
+@media(max-width:720px){.audio-wrap{order:3;flex-basis:100%}.audio-wrap audio{width:100%}}
