@@ -1,6 +1,4 @@
-
 const tracks = window.MINshawiTracks || [];
-
 const grid = document.getElementById("trackGrid");
 const audio = document.getElementById("audio");
 const search = document.getElementById("search");
