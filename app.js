@@ -1,4 +1,6 @@
+
 const tracks = window.MINshawiTracks || [];
+
 const grid = document.getElementById("trackGrid");
 const audio = document.getElementById("audio");
 const search = document.getElementById("search");
@@ -9,108 +11,122 @@ const nowTitle = document.getElementById("nowTitle");
 const nowSubtitle = document.getElementById("nowSubtitle");
 const installBtn = document.getElementById("installBtn");
 
-let favorites = JSON.parse(localStorage.getItem("minshawiFavorites") || "[]");
-let currentTrack = null;
+let favorites = new Set(
+  JSON.parse(localStorage.getItem("minshawi-favorites") || "[]")
+);
 
-function renderTracks() {
-  if (!grid) return;
+let current = null;
 
-  const query = search?.value.trim().toLowerCase() || "";
-  const type = typeFilter?.value || "all";
+function render() {
+  const query = search.value.trim().toLowerCase();
 
   const filtered = tracks.filter(track => {
-    const matchesSearch = track.name.toLowerCase().includes(query);
-    const matchesType = type === "all" || track.type === type;
-    return matchesSearch && matchesType;
+    return track.title.toLowerCase().includes(query);
   });
 
   grid.innerHTML = "";
 
   filtered.forEach(track => {
-    const card = document.createElement("button");
-    card.className = "track-card";
-    card.type = "button";
+    const button = document.createElement("button");
+    button.className = "track";
+    button.type = "button";
 
-    card.innerHTML = `
-      <span class="track-number">${track.id}</span>
-      <span class="track-name">${track.name}</span>
-      <span class="track-play">▶</span>
-    `;
+    const number = document.createElement("span");
+    number.className = "number";
+    number.textContent = track.id;
 
-    card.addEventListener("click", () => playTrack(track));
-    grid.appendChild(card);
+    const info = document.createElement("span");
+
+    const title = document.createElement("b");
+    title.textContent = track.title;
+
+    const subtitle = document.createElement("small");
+    subtitle.textContent = "اضغط للاستماع • المصحف المرتل";
+
+    info.append(title, subtitle);
+    button.append(number, info);
+
+    button.addEventListener("click", () => play(track));
+
+    grid.appendChild(button);
   });
 
-  if (trackCount) {
-    trackCount.textContent = `${filtered.length} سورة`;
-  }
+  trackCount.textContent = `${filtered.length} سورة`;
 }
 
-function playTrack(track) {
+function play(track) {
   if (!track || !track.url) return;
 
-  currentTrack = track;
+  current = track;
   audio.src = track.url;
+
+  nowTitle.textContent = track.title;
+  nowSubtitle.textContent = "الشيخ محمد صديق المنشاوي";
+
+  updateFavorite();
+
   audio.play().catch(() => {
     alert("تعذر تشغيل التلاوة. تأكد من اتصال الإنترنت.");
   });
-
-  if (nowTitle) nowTitle.textContent = track.name;
-  if (nowSubtitle) nowSubtitle.textContent = "الشيخ محمد صديق المنشاوي";
 }
 
-function toggleFavorite() {
-  if (!currentTrack) return;
+function updateFavorite() {
+  favoriteBtn.textContent =
+    current && favorites.has(current.id) ? "♥" : "♡";
+}
 
-  const id = currentTrack.id;
+favoriteBtn.addEventListener("click", () => {
+  if (!current) return;
 
-  if (favorites.includes(id)) {
-    favorites = favorites.filter(item => item !== id);
+  if (favorites.has(current.id)) {
+    favorites.delete(current.id);
   } else {
-    favorites.push(id);
+    favorites.add(current.id);
   }
 
-  localStorage.setItem("minshawiFavorites", JSON.stringify(favorites));
+  localStorage.setItem(
+    "minshawi-favorites",
+    JSON.stringify([...favorites])
+  );
 
-  if (favoriteBtn) {
-    favoriteBtn.textContent = favorites.includes(id) ? "♥" : "♡";
-  }
-}
+  updateFavorite();
+});
 
-search?.addEventListener("input", renderTracks);
-typeFilter?.addEventListener("change", renderTracks);
-favoriteBtn?.addEventListener("click", toggleFavorite);
+search.addEventListener("input", render);
+typeFilter.addEventListener("change", render);
 
-audio?.addEventListener("ended", () => {
-  if (!currentTrack) return;
+audio.addEventListener("ended", () => {
+  if (!current) return;
 
-  const index = tracks.findIndex(track => track.id === currentTrack.id);
+  const index = tracks.findIndex(t => t.id === current.id);
+
   if (index >= 0 && index < tracks.length - 1) {
-    playTrack(tracks[index + 1]);
+    play(tracks[index + 1]);
   }
 });
 
-let deferredPrompt;
+let installPrompt = null;
 
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
-  deferredPrompt = event;
-
-  if (installBtn) installBtn.hidden = false;
+  installPrompt = event;
+  installBtn.hidden = false;
 });
 
-installBtn?.addEventListener("click", async () => {
-  if (!deferredPrompt) return;
+installBtn.addEventListener("click", async () => {
+  if (!installPrompt) return;
 
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+
+  installPrompt = null;
 });
 
-renderTracks();
+render();
 
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(console.error);
+    navigator.serviceWorker.register("./sw.js")
+      .catch(console.error);
   });
 }
