@@ -45,23 +45,21 @@
     <section class="toolbar">
       <label class="searchbox"><span>⌕</span><input id="search" type="search" placeholder="ابحث عن سورة..." autocomplete="off"></label>
       <select id="recitationType" aria-label="نوع التلاوة">
+        <option value="all">كل السور</option>
         <option value="murattal">المصحف المرتل</option>
-        <option value="mujawwad">المصحف المجود</option>
-        <option value="muallam">المصحف المعلم</option>
       </select>
-      <button id="favoritesFilter" class="favorites-filter" type="button" aria-pressed="false">♡ المفضلة فقط</button>
     </section>
 
     <div class="notice" id="sourceNotice">
       <span>✦</span>
-      <p>اختر السورة ونوع التلاوة لتشغيلها مباشرة من مصدرها الأصلي. يتم بث الصوت من Way2Quran دون نسخ الملفات أو إعادة استضافتها، ويظهر مصدر التسجيل أسفل مشغل الصوت.</p>
+      <p>يمكنك تصفح مجموعات التلاوات من البطاقات أعلاه. قائمة السور أدناه فهرس للتنقل، ويُشغَّل الصوت من خادم MP3Quran داخل هذا المشغل؛ لا تُنسخ ملفات التسجيلات إلى استضافة الموقع.</p>
     </div>
 
     <section class="track-grid" id="trackGrid" aria-live="polite"></section>
 
     <section class="player">
       <div class="player-info"><span class="player-icon">♫</span><div><b id="nowTitle">لم يتم اختيار تلاوة</b><small id="nowSubtitle">اختر سورة للبدء</small></div></div>
-      <div class="audio-wrap"><audio id="audio" controls preload="none"></audio><a id="audioCredit" class="audio-credit" target="_blank" rel="noopener" hidden></a></div>
+      <audio id="audio" controls preload="none"></audio>
       <button id="favoriteBtn" class="favorite" title="إضافة للمفضلة" aria-label="إضافة للمفضلة">♡</button>
     </section>
   </main>
