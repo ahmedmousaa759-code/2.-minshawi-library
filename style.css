@@ -24,3 +24,6 @@ footer{text-align:center;color:#8a7851;padding:30px 15px;font-family:Amiri;font-
 
 .audio-wrap{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px}.audio-wrap audio{width:100%}.audio-credit{font-size:10px;color:#e5c982;text-decoration:none;align-self:flex-start}.audio-credit:hover{text-decoration:underline}
 @media(max-width:720px){.audio-wrap{order:3;flex-basis:100%}.audio-wrap audio{width:100%}}
+
+.favorites-filter{border:1px solid #e7e0d2;background:#fff;border-radius:12px;padding:0 16px;color:var(--green);font:600 13px Cairo;cursor:pointer;white-space:nowrap}.favorites-filter.active{background:var(--green);border-color:var(--green);color:#fff}
+@media(max-width:720px){.favorites-filter{height:46px}}

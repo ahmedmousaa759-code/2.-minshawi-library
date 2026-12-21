@@ -6,6 +6,8 @@ const grid = document.getElementById("trackGrid");
 const audio = document.getElementById("audio");
 const search = document.getElementById("search");
 const typeFilter = document.getElementById("recitationType");
+const favoritesFilter = document.getElementById("favoritesFilter");
+let showFavoritesOnly = false;
 const favorites = new Set(JSON.parse(localStorage.getItem("minshawi-favorites") || "[]"));
 let current = null;
 let playRequest = 0;
@@ -16,12 +18,19 @@ function styleName() {
 function styleLabel(style) {
   return ({murattal:"المصحف المرتل", mujawwad:"المصحف المجود", muallam:"المصحف المعلم"})[style] || "تلاوة";
 }
+function normalizeArabic(value) {
+  return value.toLowerCase().replace(/[\u064B-\u065F\u0670]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").trim();
+}
 function render() {
-  const q = search.value.trim();
-  const filtered = tracks.filter(t => t.title.includes(q));
-  document.getElementById("trackCount").textContent = `${filtered.length} سورة`;
+  const q = normalizeArabic(search.value);
+  const filtered = tracks.filter(t => {
+    const matchesSearch = normalizeArabic(t.title).includes(q);
+    const matchesFavorite = !showFavoritesOnly || favorites.has(t.id);
+    return matchesSearch && matchesFavorite;
+  });
+  document.getElementById("trackCount").textContent = `${filtered.length} ${showFavoritesOnly ? "تلاوة مفضلة" : "سورة"}`;
   grid.innerHTML = "";
-  if (!filtered.length) { grid.innerHTML = '<div class="empty">لا توجد نتائج مطابقة.</div>'; return; }
+  if (!filtered.length) { grid.innerHTML = `<div class="empty">${showFavoritesOnly ? "لم تضف أي تلاوة للمفضلة بعد." : "لا توجد نتائج مطابقة."}</div>`; return; }
   filtered.forEach(track => {
     const button = document.createElement("button");
     button.className = "track";
@@ -72,9 +81,17 @@ document.getElementById("favoriteBtn").addEventListener("click", () => {
   if (!current) return;
   favorites.has(current.id) ? favorites.delete(current.id) : favorites.add(current.id);
   localStorage.setItem("minshawi-favorites", JSON.stringify([...favorites])); updateFavorite();
+  if (showFavoritesOnly) render();
 });
 search.addEventListener("input", render);
 typeFilter.addEventListener("change", render);
+favoritesFilter.addEventListener("click", () => {
+  showFavoritesOnly = !showFavoritesOnly;
+  favoritesFilter.classList.toggle("active", showFavoritesOnly);
+  favoritesFilter.setAttribute("aria-pressed", String(showFavoritesOnly));
+  favoritesFilter.textContent = showFavoritesOnly ? "♥ عرض الكل" : "♡ المفضلة فقط";
+  render();
+});
 audio.addEventListener("error", () => {
   if (current) document.getElementById("nowSubtitle").textContent = "لم يتم تحميل الملف الصوتي. جرّب مرة أخرى.";
 });
