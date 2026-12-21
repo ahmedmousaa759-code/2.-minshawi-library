@@ -1,162 +1,118 @@
+
 const tracks = window.MINshawiTracks || [];
+
 const grid = document.getElementById("trackGrid");
 const audio = document.getElementById("audio");
 const search = document.getElementById("search");
 const typeFilter = document.getElementById("recitationType");
 const favoriteBtn = document.getElementById("favoriteBtn");
+const trackCount = document.getElementById("trackCount");
+const nowTitle = document.getElementById("nowTitle");
+const nowSubtitle = document.getElementById("nowSubtitle");
+const installBtn = document.getElementById("installBtn");
 
-let current = null;
-let favorites = new Set();
+let favorites = JSON.parse(localStorage.getItem("minshawiFavorites") || "[]");
+let currentTrack = null;
 
-try {
-  favorites = new Set(
-    JSON.parse(localStorage.getItem("minshawi-favorites") || "[]")
-  );
-} catch (error) {
-  favorites = new Set();
-}
+function renderTracks() {
+  if (!grid) return;
 
-function normalizeArabic(value) {
-  return String(value || "")
-    .toLowerCase()
-    .replace(/[\u064B-\u065F\u0670]/g, "")
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .trim();
-}
+  const query = search?.value.trim().toLowerCase() || "";
+  const type = typeFilter?.value || "all";
 
-function render() {
-  const q = normalizeArabic(search.value);
-
-  const filtered = tracks.filter(track =>
-    normalizeArabic(track.title).includes(q)
-  );
-
-  document.getElementById("trackCount").textContent =
-    `${filtered.length} سورة`;
+  const filtered = tracks.filter(track => {
+    const matchesSearch = track.name.toLowerCase().includes(query);
+    const matchesType = type === "all" || track.type === type;
+    return matchesSearch && matchesType;
+  });
 
   grid.innerHTML = "";
 
-  if (!filtered.length) {
-    grid.innerHTML = '<div class="empty">لا توجد نتائج مطابقة.</div>';
-    return;
-  }
-
   filtered.forEach(track => {
-    const button = document.createElement("button");
-    button.className = "track";
+    const card = document.createElement("button");
+    card.className = "track-card";
+    card.type = "button";
 
-    const number = document.createElement("span");
-    number.className = "number";
-    number.textContent = track.id;
+    card.innerHTML = `
+      <span class="track-number">${track.id}</span>
+      <span class="track-name">${track.name}</span>
+      <span class="track-play">▶</span>
+    `;
 
-    const info = document.createElement("span");
-
-    const title = document.createElement("b");
-    title.textContent = track.title;
-
-    const subtitle = document.createElement("small");
-    subtitle.textContent = "اضغط للاستماع • المصحف المرتل";
-
-    info.append(title, subtitle);
-    button.append(number, info);
-
-    button.addEventListener("click", () => play(track));
-
-    grid.append(button);
+    card.addEventListener("click", () => playTrack(track));
+    grid.appendChild(card);
   });
+
+  if (trackCount) {
+    trackCount.textContent = `${filtered.length} سورة`;
+  }
 }
 
-async function play(track) {
-  if (!track.url) {
-    alert("رابط الصوت غير متوفر لهذه السورة.");
-    return;
-  }
+function playTrack(track) {
+  if (!track || !track.url) return;
 
-  current = track;
-
-  document.getElementById("nowTitle").textContent = track.title;
-  document.getElementById("nowSubtitle").textContent =
-    "الشيخ محمد صديق المنشاوي • المصحف المرتل";
-
-  updateFavorite();
-
-  audio.pause();
+  currentTrack = track;
   audio.src = track.url;
-  audio.load();
+  audio.play().catch(() => {
+    alert("تعذر تشغيل التلاوة. تأكد من اتصال الإنترنت.");
+  });
 
-  try {
-    await audio.play();
-  } catch (error) {
-    document.getElementById("nowSubtitle").textContent =
-      "تعذر التشغيل. تأكد من اتصال الإنترنت وحاول مرة أخرى.";
+  if (nowTitle) nowTitle.textContent = track.name;
+  if (nowSubtitle) nowSubtitle.textContent = "الشيخ محمد صديق المنشاوي";
+}
+
+function toggleFavorite() {
+  if (!currentTrack) return;
+
+  const id = currentTrack.id;
+
+  if (favorites.includes(id)) {
+    favorites = favorites.filter(item => item !== id);
+  } else {
+    favorites.push(id);
+  }
+
+  localStorage.setItem("minshawiFavorites", JSON.stringify(favorites));
+
+  if (favoriteBtn) {
+    favoriteBtn.textContent = favorites.includes(id) ? "♥" : "♡";
   }
 }
 
-function updateFavorite() {
-  if (!favoriteBtn) return;
+search?.addEventListener("input", renderTracks);
+typeFilter?.addEventListener("change", renderTracks);
+favoriteBtn?.addEventListener("click", toggleFavorite);
 
-  favoriteBtn.textContent =
-    current && favorites.has(current.id) ? "♥" : "♡";
-}
+audio?.addEventListener("ended", () => {
+  if (!currentTrack) return;
 
-if (favoriteBtn) {
-  favoriteBtn.addEventListener("click", () => {
-    if (!current) return;
-
-    if (favorites.has(current.id)) {
-      favorites.delete(current.id);
-    } else {
-      favorites.add(current.id);
-    }
-
-    localStorage.setItem(
-      "minshawi-favorites",
-      JSON.stringify([...favorites])
-    );
-
-    updateFavorite();
-  });
-}
-
-search.addEventListener("input", render);
-
-typeFilter.addEventListener("change", render);
-
-audio.addEventListener("error", () => {
-  if (current) {
-    document.getElementById("nowSubtitle").textContent =
-      "تعذر تحميل الصوت. حاول مرة أخرى.";
+  const index = tracks.findIndex(track => track.id === currentTrack.id);
+  if (index >= 0 && index < tracks.length - 1) {
+    playTrack(tracks[index + 1]);
   }
 });
 
-render();
+let deferredPrompt;
 
-let installPrompt;
-const installBtn = document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredPrompt = event;
 
-if (installBtn) {
-  window.addEventListener("beforeinstallprompt", event => {
-    event.preventDefault();
-    installPrompt = event;
-    installBtn.hidden = false;
-  });
+  if (installBtn) installBtn.hidden = false;
+});
 
-  installBtn.addEventListener("click", async () => {
-    if (!installPrompt) return;
+installBtn?.addEventListener("click", async () => {
+  if (!deferredPrompt) return;
 
-    installPrompt.prompt();
-    await installPrompt.userChoice;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+});
 
-    installPrompt = null;
-    installBtn.hidden = true;
-  });
-}
+renderTracks();
 
-if ("serviceWorker" in navigator &&
-    location.protocol.startsWith("http")) {
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(console.error);
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
   });
 }
